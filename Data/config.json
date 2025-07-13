@@ -1,0 +1,11 @@
+{
+  "server": {
+    "front": [
+      "http://localhost:23793"
+    ],
+    "back": {
+      "port": 23794
+    }
+  },
+  "api_key": "106977fa3e7c440b9b27fdb29641ca7b6d4aa93f76e7891f"
+}
