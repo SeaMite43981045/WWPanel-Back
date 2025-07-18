@@ -22,7 +22,7 @@ export class File {
             return false;
         }
     }
-    async ls(req, res, next) {
+    async getDirectory(req, res, next) {
         let { dirPath } = req.body;
         let response = {
             status: 200,
@@ -99,7 +99,7 @@ export class File {
         });
     }
 
-    async mkdir(req, res, next) {
+    async createDirectory(req, res, next) {
         const { dirPath } = req.body;
         let response = {
             status: 200,
@@ -146,7 +146,7 @@ export class File {
             }
         }
     }
-    async prop(req, res, next) {
+    async getProperties(req, res, next) {
         const { filePath } = req.body;
         let response = {
             status: 200,

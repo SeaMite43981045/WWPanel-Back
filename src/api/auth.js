@@ -9,8 +9,8 @@ const dbUser = new DBUser();
 const session = new Session();
 
 export class Auth {
-    async register(req, res, next) {
-        let { username , password, confirm_password } = req.body;
+    async register(req, res, _next) {
+        let { username , password } = req.body;
         let response = {
             status: 200,
             message: "",
@@ -23,21 +23,14 @@ export class Auth {
         if (!/^.{5,20}$/.test(username) || !username) {
             response.status = 400;
             response.message = "Register Failed";
-            response.data.errors.username = "用户名的长度必须为5-20!";
+            response.data.errors.general = "用户名的长度必须为5-20!";
             hasError = true;
         }
 
         if (!/^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[^\sa-zA-Z0-9]).{8,}$/.test(password)) {
             response.status = 400;
             response.message = "Register Failed";
-            response.data.errors.password = "密码必须由大写字母、小写字母、数字以及特殊符号组成, 且长度至少为8!";
-            hasError = true;
-        }
-
-        if (!confirm_password || confirm_password != password) {
-            response.status = 400;
-            response.message = "Register Failed";
-            response.data.errors.confirm_password = "两次输入的密码不一致!";
+            response.data.errors.general = "密码必须由大写字母、小写字母、数字以及特殊符号组成, 且长度至少为8!";
             hasError = true;
         }
 
@@ -45,7 +38,7 @@ export class Auth {
             if (dbUser.existsUserByName(username)) {
             response.status = 400;
             response.message = "Register Failed";
-            response.data.errors.username = "用户名已存在!";
+            response.data.errors.general = "用户名已存在!";
             hasError = true;
             }
         }
@@ -68,7 +61,7 @@ export class Auth {
         }
     }
 
-    async login(req, res, next) {
+    async login(req, res, _next) {
         logging.debug(req.body);
         let { username , password } = req.body;
         let response = {
@@ -83,13 +76,13 @@ export class Auth {
         if (!/^.{5,20}$/.test(username) || !username) {
             response.status = 400;
             response.message = "Login Failed";
-            response.data.errors.username = "用户名的长度必须为5-20!";
+            response.data.errors.general = "用户名的长度必须为5-20!";
             hasError = true;
         }
         if (!/^.{8,}$/.test(password) || !password) {
             response.status = 400;
             response.message = "Login Failed";
-            response.data.errors.password = "密码的长度至少为8!";
+            response.data.errors.general = "密码的长度至少为8!";
             hasError = true;
         }
         if (!hasError) {

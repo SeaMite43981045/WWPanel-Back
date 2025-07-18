@@ -5,7 +5,6 @@ import cookieParser from 'cookie-parser';
 import Session from './common/session.js';
 import cors from 'cors';
 import Util from './common/util.js';
-// import router from './apiRouter.js'
 
 const app = express();
 const logging = new Logging();
@@ -28,7 +27,7 @@ app.use(cookieParser('5asd78fe61s56df'));
 app.use(cors({
   origin: frontAddrs,
   credentials: true
-})); 
+}));
 
 import { Auth } from './api/auth.js';
 import { System } from './api/system.js';
@@ -46,21 +45,21 @@ const unauthorized = {
   message: 'Unauthorized',
   data: {}
 }
-const unauthAllowedUrl = ['/node/set-key', '/node/status'];
+const unauthAllowedUrl = ['/node/set-key', '/node/status', '/node/get-key'];
 const unloginAllowedUrl = ['/auth/login', '/auth/register'];
 
 router.all("*splat", function (req, res, next) {
   const method = req.method;
   const path = req.path;
   const host = req.ip;
-  // const cookies = req.signedCookies;
 
   logging.info(`${method.toUpperCase()} - ${path} ${host}`);
 
   logging.debug(path.split('/'));
 
-  let uuid = req.cookies['uuid'];
+  let uuid = req.header('UserUUID');
   let _apiKey = req.header('Authorization');
+  logging.debug("_apiKey: " + _apiKey);
 
   if (unauthAllowedUrl.includes(path)) {
     next();
@@ -71,6 +70,7 @@ router.all("*splat", function (req, res, next) {
     return;
   } else {
     const apiKey = util.getConfig('api_key');
+
     if (_apiKey !== apiKey) {
       res.status(401).json(unauthorized);
       return;
@@ -89,10 +89,6 @@ router.all("*splat", function (req, res, next) {
       return;
     }
   }
-  // if (!cookies.login && path.split('/')[1] != 'auth') {
-  //   res.status(401).json(unauthorized)
-  //   return;
-  // }
 
   next();
 })
@@ -100,20 +96,16 @@ router.all("*splat", function (req, res, next) {
 router.post('/auth/login', api_auth.login);
 router.post('/auth/register', (req, res, next) => api_auth.register(req, res, next));
 
-router.get('/system/cpu', async (req, res, next) => await api_system.cpu(req, res, next));
-router.get('/system/machine', (req, res, next) => api_system.machine(req, res, next));
-router.get('/system/memory', (req, res, next) => api_system.memory(req, res, next));
-router.get('/system/platform', (req, res, next) => api_system.platform(req, res, next));
-router.get('/system/release', (req, res, next) => api_system.release(req, res, next));
-router.get('/system/type', (req, res, next) => api_system.type(req, res, next));
-router.get('/system/uptime', (req, res, next) => api_system.uptime(req, res, next));
+router.get('/system/hardware', async (req, res, next) => await api_system.hardware(req, res, next));
+router.get('/system/info', (req, res, next) => api_system.info(req, res, next));
 
 router.post('/file/create-file', async (req, res, next) => await api_file.createFile(req, res, next));
-router.post('/file/ls', async (req, res, next) => await api_file.ls(req, res, next));
-router.post('/file/mkdir', async (req, res, next) => await api_file.mkdir(req, res, next));
-router.post('/file/prop', async (req, res, next) => await api_file.prop(req, res, next));
+router.post('/file/create-directory', async (req, res, next) => await api_file.createDirectory(req, res, next));
+router.post('/file/get-directory', async (req, res, next) => await api_file.getDirectory(req, res, next));
+router.post('/file/get-properties', async (req, res, next) => await api_file.getProperties(req, res, next));
 
 router.post('/node/set-key', (req, res, next) => api_node.setKey(req, res, next));
+router.post('/node/get-key', (req, res, next) => api_node.getKey(req, res, next));
 router.get('/node/status', (req, res, next) => api_node.status(req, res, next));
 
 app.use('/api/', router);

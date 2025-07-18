@@ -25,6 +25,29 @@ export class Node {
             return;
         }
     }
+    getKey(req, res, _next) {
+        const { origin } = req.body
+        const key = util.getConfig("api_key");
+        const origins = util.getConfig("server.front");
+        let response = {
+            status: 200,
+            message: "Get Key",
+            data: {
+                api_key: key
+            }
+        };
+
+        if (origins.includes(origin)) {
+            res.status(200).json(response);
+        } else {
+            response = {
+                status: 401,
+                message: 'Unauthorized',
+                data: {}
+            }
+            res.status(400).json(response);
+        }
+    }
     status(_req, res, _next) {
         const key = util.getConfig("api_key");
         const response = {
