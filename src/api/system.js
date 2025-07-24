@@ -1,5 +1,5 @@
-import { info } from 'console';
 import Logging from '../logging.js';
+import si from 'systeminformation'
 import os from 'os';
 
 const logging = new Logging();
@@ -46,7 +46,7 @@ export class System {
         const totalmem = (os.totalmem() / 1024 / 1024).toFixed(2);
         const freemem = (os.freemem() / 1024 / 1024).toFixed(2);
         const usedmem = totalmem - freemem;
-        const percent = (usedmem / totalmem).toFixed(2);
+        const percent = Number((usedmem / totalmem).toFixed(2));
 
         const response = {
             status: 200,
@@ -100,5 +100,19 @@ export class System {
         };
 
         res.status(200).json(response);
+    }
+
+    network(req, res, next) {
+        si.networkStats().then(data => {
+            const response = {
+                status: 200,
+                message: "Network monitor",
+                data: {
+                    data
+                }
+            }
+
+            res.status(200).json(response)
+        })
     }
 }

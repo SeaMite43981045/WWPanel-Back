@@ -12,7 +12,7 @@ const dbInit = new DBInit();
 const session = new Session();
 const util = new Util();
 
-logging.setListenedLevel(logging.logLevel.debug);
+logging.setListenedLevel(logging.logLevel.info);
 
 // configuration initial
 util.initConfig();
@@ -98,11 +98,13 @@ router.post('/auth/register', (req, res, next) => api_auth.register(req, res, ne
 
 router.get('/system/hardware', async (req, res, next) => await api_system.hardware(req, res, next));
 router.get('/system/info', (req, res, next) => api_system.info(req, res, next));
+router.get('/system/network', (req, res, next) => api_system.network(req, res, next));
 
 router.post('/file/create-file', async (req, res, next) => await api_file.createFile(req, res, next));
 router.post('/file/create-directory', async (req, res, next) => await api_file.createDirectory(req, res, next));
 router.post('/file/get-directory', async (req, res, next) => await api_file.getDirectory(req, res, next));
-router.post('/file/get-properties', async (req, res, next) => await api_file.getProperties(req, res, next));
+router.get('/file/get-disk-properties', async (req, res, next) => api_file.getDiskProperties(req, res, next));
+router.get('/file/get-properties', async (req, res, next) => await api_file.getProperties(req, res, next));
 
 router.post('/node/set-key', (req, res, next) => api_node.setKey(req, res, next));
 router.post('/node/get-key', (req, res, next) => api_node.getKey(req, res, next));

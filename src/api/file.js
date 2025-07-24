@@ -1,6 +1,7 @@
 import fs from 'fs';
 import Logging from '../logging.js';
 import path from 'path';
+import si from 'systeminformation';
 
 const logging = new Logging();
 const ignoreFiles = ["pagefile.sys", "System Volume Information", "swapfile.sys", "hiberfil.sys"]
@@ -230,5 +231,19 @@ export class File {
             res.json(response);
             return;
         }
+    }
+
+    async getDiskProperties(req, res, next) {
+        const data = await si.blockDevices()
+        
+        const response = {
+            status: 200,
+            message: "Get Disk Properties",
+            data: {
+                data: data
+            }
+        };
+
+        res.status(200).json(response);
     }
 }
