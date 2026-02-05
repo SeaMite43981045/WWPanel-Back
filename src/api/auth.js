@@ -2,6 +2,7 @@ import Logging from '../logging.js';
 import Util from '../common/util.js';
 import DBUser from '../database/dbUser.js';
 import Session from '../common/session.js';
+import jwt from 'jsonwebtoken';
 
 const logging = new Logging();
 const util = new Util();
@@ -19,6 +20,13 @@ export class Auth {
             }
         };
         let hasError = false;
+        
+        if (dbUser.getUserById(1)) {
+            response.status = 400;
+            response.message = "Register Failed";
+            response.data.errors.general = "已有用户注册，请联系管理员添加账户!";
+            hasError = true;
+        }
 
         if (!/^.{5,20}$/.test(username) || !username) {
             response.status = 400;
@@ -45,7 +53,7 @@ export class Auth {
 
         if (!hasError) {
             try {
-                await dbUser.addUser(username, password);
+                dbUser.addUser(username, password);
 
                 response.message = "Register Successfully";
                 res.status(200).json(response);
@@ -63,7 +71,7 @@ export class Auth {
 
     async login(req, res, _next) {
         logging.debug(req.body);
-        let { username , password } = req.body;
+        const { username , password } = req.body;
         let response = {
             status: 200,
             message: "",
@@ -87,15 +95,23 @@ export class Auth {
         }
         if (!hasError) {
             try {
-                const result = await dbUser.checkPassword(username, password);
+                const result = dbUser.checkPassword(username, password);
                 logging.debug(result);
             if (result) {
                 response.message = "Login Successfully";
 
-                let uuid = dbUser.getUserByName(username)['uuid'];
-                res.cookie('uuid', uuid);
-                session.addSession(uuid, 'login', true);
-                
+                const user = dbUser.getUserByName(username);
+                const uuid = user['uuid'];
+                const payload = {
+                    userId: uuid,
+                    username: username,
+                    role: user['group'],
+                    iat: Math.floor(Date.now() / 1000),
+                    exp: Math.floor(Date.now() / 1000) + (60 * 60)
+                }
+
+                response.data.token = jwt.sign(payload, util.getConfig("api_key"));
+                                
                 res.status(200).json(response);
             } else {
                 response.status = 400;

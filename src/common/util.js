@@ -2,6 +2,8 @@ import crypto from 'crypto';
 import fs from 'fs';
 import performance from 'performance';
 import Logging from '../logging.js';
+import md5 from 'md5';
+import iconv from 'iconv-lite';
 
 const logging = new Logging();
 
@@ -55,13 +57,12 @@ export default class Util {
     "back": {
       "port": 23794
     }
-  },
-  "api_key": "f7ab65d1dae219e46b6f1d0a3c2c909af8dd23ba2cc7e368"
+  }
 }`);
         }
     }
-    getConfig(key = "", def = undefined) {
-        const path = "./Data/config.json";
+    getConfig(key = "", def = undefined, _path = "./Data/config.json") {
+        const path = _path;
         const configData = fs.readFileSync(path);
         const config = JSON.parse(configData.toString());
         const keys = key.split('.');
@@ -83,9 +84,9 @@ export default class Util {
         }
         return value
     }
-    setConfig(key, val) {
+    setConfig(key, val, _path = "./Data/config.json") {
         let config = {};
-        const path = "./Data/config.json";
+        const path = _path;
         const configData = fs.readFileSync(path);
         config = JSON.parse(configData.toString());
         const keys = key.split('.');
@@ -110,6 +111,14 @@ export default class Util {
             fs.writeFileSync(path, JSON.stringify(config, null, 2));
         } catch (err) {
             throw logging.error(`Failed to save the configuration: ${err.message}`);
+        }
+    }
+    comparePassword(text, hash) {
+        const newHash = md5(text);
+        if (newHash === hash) {
+            return true;
+        } else {
+            return false;
         }
     }
 }

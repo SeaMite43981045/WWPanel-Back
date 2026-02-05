@@ -1,0 +1,127 @@
+{
+    "options": {
+        "require": [
+            {
+                "name": "完全静默安装",
+                "description": "以完全静默模式运行安装程序。不显示任何界面，包括安装进度窗口。若需重启且未使用 /NORESTART，将直接重启而不询问。通常与 /SUPPRESSMSGBOXES 组合使用。",
+                "prompt": "/VERYSILENT"
+            },
+            {
+                "name": "抑制消息框",
+                "description": "抑制安装过程中的大多数消息框。仅在与 /SILENT 或 /VERYSILENT 组合时生效。关于例外情况（如关于对话框、退出确认等），请参考官方文档。",
+                "prompt": "/SUPPRESSMSGBOXES"
+            },
+            {
+                "name": "禁止取消",
+                "description": "在安装过程中禁用取消按钮和关闭按钮，防止用户取消。通常与 /SILENT 或 /VERYSILENT 一起使用。",
+                "prompt": "/NOCANCEL"
+            },
+            {
+                "name": "禁止重启",
+                "description": "安装成功后或遇到需要重启的失败时，阻止安装程序重启系统。通常与 /SILENT 或 /VERYSILENT 一起使用。",
+                "prompt": "/NORESTART"
+            }
+        ],
+        "default": [
+            {
+                "name": "安装目录",
+                "description": "覆盖‘选择目标位置’向导页上显示的默认目录。必须指定完整路径，可包含‘expand:’前缀以展开常量（例如：'/DIR=expand:{autopf}\\My Program'）。",
+                "prompt": "/DIR=\"%s\"",
+                "type": "Input",
+                "default": "C:\\Program Files\\Git"
+            },
+            {
+                "name": "开始菜单文件夹",
+                "description": "覆盖‘选择开始菜单文件夹’向导页上显示的默认文件夹名称。可包含‘expand:’前缀。如果安装脚本中设置了 DisableProgramGroupPage=yes，则此参数被忽略。",
+                "prompt": "/GROUP=\"%s\"",
+                "type": "Input",
+                "default": ""
+            },
+            {
+                "name": "不创建图标",
+                "description": "在‘选择开始菜单文件夹’向导页上，初始即勾选‘不创建开始菜单文件夹’复选框。",
+                "type": "Radio",
+                "choices": [
+                    {"label": "启用", "value": "/NOICONS"},
+                    {"label": "禁用", "value": ""}
+                ],
+                "prompt": "/NOICONS"
+            },
+            {
+                "name": "安装类型",
+                "description": "覆盖默认的安装类型。如果指定的类型存在且不是自定义类型，则任何 /COMPONENTS 参数将被忽略。",
+                "type": "Input",
+                "prompt": "/TYPE=\"%s\"",
+                "default": ""
+            }
+        ],
+        "custom": [
+            {
+                "name": "组件列表",
+                "description": "覆盖默认的组件设置。使用此参数将使安装程序自动选择自定义类型。只有指定的组件会被选中，其余将被取消选中。名称前加“*”可选择该组件及其所有子组件，加“!”可取消选中。示例：'/COMPONENTS=\"help,plugins\"' 或 '/COMPONENTS=\"*parent,!parent\\child\"'。",
+                "type": "Input",
+                "prompt": "/COMPONENTS=\"%s\"",
+                "default": ""
+            },
+            {
+                "name": "任务列表",
+                "description": "指定一组应被初始选中的任务。只有指定的任务会被选中，其余将被取消选中。若希望与默认任务集合并，请使用 /MERGETASKS。名称前加“*”或“!”的规则同 /COMPONENTS。示例：'/TASKS=\"desktopicon,fileassoc\"'。",
+                "type": "Input",
+                "prompt": "/TASKS=\"%s\"",
+                "default": ""
+            },
+            {
+                "name": "合并任务列表",
+                "description": "与 /TASKS 类似，但指定的任务将与原本默认选中的任务集合并。示例：'/MERGETASKS=\"desktopicon,fileassoc\"' 以额外选中任务，或 '/MERGETASKS=\"!desktopicon\"' 以取消选中默认任务。",
+                "type": "Input",
+                "prompt": "/MERGETASKS=\"%s\"",
+                "default": ""
+            },
+            {
+                "name": "安装语言",
+                "description": "指定安装过程使用的语言（对应 [Languages] 条目的内部名称）。使用此参数将跳过语言选择对话框。",
+                "type": "Input",
+                "prompt": "/LANG=%s",
+                "default": "en"
+            },
+            {
+                "name": "安装密码",
+                "description": "指定安装程序所需的密码。如果安装脚本中未设置 Password，或密码无效，此参数将被忽略。",
+                "type": "Input",
+                "prompt": "/PASSWORD=%s",
+                "default": ""
+            },
+            {
+                "name": "加载INF文件",
+                "description": "指示安装程序在检查命令行后，从指定文件加载设置。该文件可使用下方的 /SAVEINF 参数生成。",
+                "type": "Input",
+                "prompt": "/LOADINF=\"%s\"",
+                "default": ""
+            },
+            {
+                "name": "保存INF文件",
+                "description": "指示安装程序将安装设置保存到指定文件。",
+                "type": "Input",
+                "prompt": "/SAVEINF=\"%s\"",
+                "default": ""
+            },
+            {
+                "name": "日志文件",
+                "description": "指示安装程序在用户的 TEMP 目录创建详细的安装日志文件。用于调试。",
+                "type": "Radio",
+                "choices": [
+                    {"label": "启用", "value": "/LOG"},
+                    {"label": "禁用", "value": ""}
+                ],
+                "prompt": "/LOG"
+            },
+            {
+                "name": "指定日志文件路径",
+                "description": "与 /LOG 功能相同，但允许指定固定的日志文件路径和名称。如果文件已存在将被覆盖。",
+                "type": "Input",
+                "prompt": "/LOG=\"%s\"",
+                "default": ""
+            }
+        ]
+    }
+}

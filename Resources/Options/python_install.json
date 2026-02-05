@@ -1,0 +1,289 @@
+{
+    "options": {
+        "require": [
+            {
+                "name": "被动模式",
+                "description": "显示安装进度，但不需要用户交互",
+                "prompt": "/passive"
+            },
+            {
+                "name": "静默模式",
+                "description": "以完全静默模式安装/卸载，不显示任何用户界面",
+                "prompt": "/quiet"
+            }
+        ],
+        "default": [
+            {
+                "name": "安装类型",
+                "description": "执行系统范围安装（为所有用户安装）",
+                "type": "Radio",
+                "choices": [
+                    {"label": "为所有用户安装", "value": "1"},
+                    {"label": "仅为当前用户安装", "value": "0"}
+                ],
+                "prompt": "InstallAllUsers=%s",
+                "default": "0"
+            },
+            {
+                "name": "目标目录",
+                "description": "Python的安装目录",
+                "type": "Input",
+                "prompt": "TargetDir=\"%s\"",
+                "default": "C:\\Python"
+            },
+            {
+                "name": "添加PATH",
+                "description": "将安装目录和Scripts目录添加到PATH环境变量前部，并添加.PY到PATHEXT",
+                "type": "Radio",
+                "choices": [
+                    {"label": "添加到PATH前部", "value": "1"},
+                    {"label": "不添加到PATH", "value": "0"}
+                ],
+                "prompt": "PrependPath=%s",
+                "default": "0"
+            },
+            {
+                "name": "追加PATH",
+                "description": "将安装目录和Scripts目录添加到PATH环境变量后部，并添加.PY到PATHEXT",
+                "type": "Radio",
+                "choices": [
+                    {"label": "添加到PATH后部", "value": "1"},
+                    {"label": "不添加到PATH", "value": "0"}
+                ],
+                "prompt": "AppendPath=%s",
+                "default": "0"
+            }
+        ],
+        "custom": [
+            {
+                "name": "预下载所有组件",
+                "description": "预下载所有组件以创建完整布局，这样在后续安装时不需要网络连接",
+                "type": "Input",
+                "prompt": "/layout \"%s\"",
+                "default": ""
+            },
+            {
+                "name": "日志文件",
+                "description": "指定日志文件的位置",
+                "type": "Input",
+                "prompt": "/log \"%s\"",
+                "default": ""
+            },
+            {
+                "name": "创建文件关联",
+                "description": "如果同时安装了启动器，则创建文件关联",
+                "type": "Radio",
+                "choices": [
+                    {"label": "创建文件关联", "value": "1"},
+                    {"label": "不创建文件关联", "value": "0"}
+                ],
+                "prompt": "AssociateFiles=%s",
+                "default": "1"
+            },
+            {
+                "name": "编译所有py文件",
+                "description": "将所有.py文件编译为.pyc文件",
+                "type": "Radio",
+                "choices": [
+                    {"label": "编译所有py文件", "value": "1"},
+                    {"label": "不编译所有py文件", "value": "0"}
+                ],
+                "prompt": "CompileAll=%s",
+                "default": "0"
+            },
+            {
+                "name": "创建快捷方式",
+                "description": "为解释器、文档和IDLE（如果已安装）创建快捷方式",
+                "type": "Radio",
+                "choices": [
+                    {"label": "创建快捷方式", "value": "1"},
+                    {"label": "不创建快捷方式", "value": "0"}
+                ],
+                "prompt": "Shortcuts=%s",
+                "default": "1"
+            },
+            {
+                "name": "包含文档",
+                "description": "安装Python手册",
+                "type": "Radio",
+                "choices": [
+                    {"label": "包含文档", "value": "1"},
+                    {"label": "不包含文档", "value": "0"}
+                ],
+                "prompt": "Include_doc=%s",
+                "default": "1"
+            },
+            {
+                "name": "包含调试二进制文件",
+                "description": "安装调试二进制文件",
+                "type": "Radio",
+                "choices": [
+                    {"label": "包含调试二进制文件", "value": "1"},
+                    {"label": "不包含调试二进制文件", "value": "0"}
+                ],
+                "prompt": "Include_debug=%s",
+                "default": "0"
+            },
+            {
+                "name": "包含开发文件",
+                "description": "安装开发者头文件和库。省略此选项可能导致安装不可用",
+                "type": "Radio",
+                "choices": [
+                    {"label": "包含开发文件", "value": "1"},
+                    {"label": "不包含开发文件", "value": "0"}
+                ],
+                "prompt": "Include_dev=%s",
+                "default": "1"
+            },
+            {
+                "name": "包含可执行文件",
+                "description": "安装python.exe和相关文件。省略此选项可能导致安装不可用",
+                "type": "Radio",
+                "choices": [
+                    {"label": "包含可执行文件", "value": "1"},
+                    {"label": "不包含可执行文件", "value": "0"}
+                ],
+                "prompt": "Include_exe=%s",
+                "default": "1"
+            },
+            {
+                "name": "包含启动器",
+                "description": "安装Python安装管理器",
+                "type": "Radio",
+                "choices": [
+                    {"label": "包含启动器", "value": "1"},
+                    {"label": "不包含启动器", "value": "0"}
+                ],
+                "prompt": "Include_launcher=%s",
+                "default": "1"
+            },
+            {
+                "name": "为所有用户安装启动器",
+                "description": "为所有用户安装启动器。同时需要Include_launcher设置为1",
+                "type": "Radio",
+                "choices": [
+                    {"label": "为所有用户安装启动器", "value": "1"},
+                    {"label": "仅为当前用户安装启动器", "value": "0"}
+                ],
+                "prompt": "InstallLauncherAllUsers=%s",
+                "default": "1"
+            },
+            {
+                "name": "包含库文件",
+                "description": "安装标准库和扩展模块。省略此选项可能导致安装不可用",
+                "type": "Radio",
+                "choices": [
+                    {"label": "包含库文件", "value": "1"},
+                    {"label": "不包含库文件", "value": "0"}
+                ],
+                "prompt": "Include_lib=%s",
+                "default": "1"
+            },
+            {
+                "name": "包含pip",
+                "description": "安装捆绑的pip和setuptools",
+                "type": "Radio",
+                "choices": [
+                    {"label": "包含pip", "value": "1"},
+                    {"label": "不包含pip", "value": "0"}
+                ],
+                "prompt": "Include_pip=%s",
+                "default": "1"
+            },
+            {
+                "name": "包含调试符号",
+                "description": "安装调试符号(*.pdb)",
+                "type": "Radio",
+                "choices": [
+                    {"label": "包含调试符号", "value": "1"},
+                    {"label": "不包含调试符号", "value": "0"}
+                ],
+                "prompt": "Include_symbols=%s",
+                "default": "0"
+            },
+            {
+                "name": "包含Tcl/Tk",
+                "description": "安装Tcl/Tk支持和IDLE",
+                "type": "Radio",
+                "choices": [
+                    {"label": "包含Tcl/Tk", "value": "1"},
+                    {"label": "不包含Tcl/Tk", "value": "0"}
+                ],
+                "prompt": "Include_tcltk=%s",
+                "default": "1"
+            },
+            {
+                "name": "包含测试套件",
+                "description": "安装标准库测试套件",
+                "type": "Radio",
+                "choices": [
+                    {"label": "包含测试套件", "value": "1"},
+                    {"label": "不包含测试套件", "value": "0"}
+                ],
+                "prompt": "Include_test=%s",
+                "default": "1"
+            },
+            {
+                "name": "包含工具",
+                "description": "安装实用脚本",
+                "type": "Radio",
+                "choices": [
+                    {"label": "包含工具", "value": "1"},
+                    {"label": "不包含工具", "value": "0"}
+                ],
+                "prompt": "Include_tools=%s",
+                "default": "1"
+            },
+            {
+                "name": "仅安装启动器",
+                "description": "仅安装启动器。这将覆盖大多数其他选项",
+                "type": "Radio",
+                "choices": [
+                    {"label": "仅安装启动器", "value": "1"},
+                    {"label": "安装完整Python", "value": "0"}
+                ],
+                "prompt": "LauncherOnly=%s",
+                "default": "0"
+            },
+            {
+                "name": "简单安装",
+                "description": "禁用大多数安装UI",
+                "type": "Radio",
+                "choices": [
+                    {"label": "启用简单安装", "value": "1"},
+                    {"label": "禁用简单安装", "value": "0"}
+                ],
+                "prompt": "SimpleInstall=%s",
+                "default": "0"
+            },
+            {
+                "name": "简单安装描述",
+                "description": "使用简化安装UI时显示的自定义消息",
+                "type": "Input",
+                "prompt": "SimpleInstallDescription=\"%s\"",
+                "default": ""
+            },
+            {
+                "name": "所有用户默认目标目录",
+                "description": "所有用户安装的默认安装目录",
+                "type": "Input",
+                "prompt": "DefaultAllUsersTargetDir=\"%s\"",
+                "default": "%ProgramFiles%\\Python X.Y 或 %ProgramFiles(x86)%\\Python X.Y"
+            },
+            {
+                "name": "仅当前用户默认目标目录",
+                "description": "仅当前用户安装的默认安装目录",
+                "type": "Input",
+                "prompt": "DefaultJustForMeTargetDir=\"%s\"",
+                "default": "%LocalAppData%\\Programs\\Python\\PythonXY 或 %LocalAppData%\\Programs\\Python\\PythonXY-32 或 %LocalAppData%\\Programs\\Python\\PythonXY-64"
+            },
+            {
+                "name": "默认自定义目标目录",
+                "description": "UI中显示的默认自定义安装目录",
+                "type": "Input",
+                "prompt": "DefaultCustomTargetDir=\"%s\"",
+                "default": ""
+            }
+        ]
+    }
+}
