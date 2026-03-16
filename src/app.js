@@ -3,9 +3,9 @@ import Logging from './logging.js';
 import DBInit from './database/dbInit.js';
 import cookieParser from 'cookie-parser';
 import Util from './common/util.js';
-import jwt from 'jsonwebtoken';
 import RouteManager from './services/routeManager.js';
-import { PermissionLevel, unauthAllowedUrl, unauthorizedResponse, unloginAllowedUrl } from './services/routeManager.js';
+import { PermissionLevel } from './services/routeManager.js';
+import { authMiddleware } from './middleware/auth.js';
 
 const app = express();
 const logging = new Logging();
@@ -15,35 +15,30 @@ const routeManager = new RouteManager();
 
 logging.setListenedLevel(logging.logLevel.info);
 
-// configuration initial
 util.initConfig();
-
-const frontAddrs = util.getConfig("server.front");
-
-logging.debug(frontAddrs);
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser(util.getConfig('api_key')));
+
 app.use((req, res, next) => {
     const origin = req.headers.origin;
-    const fronts = util.getConfig("server.front", [])
+    const fronts = util.getConfig("server.front", []);
 
     if (origin && fronts.includes(origin)) {
         res.setHeader('Access-Control-Allow-Origin', origin);
         res.setHeader('Access-Control-Allow-Credentials', 'true');
-        res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, Api-Key');
+        res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, Api-Key, api-key');
         res.setHeader('Vary', 'Origin');
     }
     
     if (req.method === 'OPTIONS') {
         res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, PATCH');
-        res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, Api-Key');
+        res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, Api-Key, api-key');
         return res.sendStatus(200);
     }
-  
     next();
-})
+});
 
 import { router } from './exts.js';
 import { Auth } from './api/auth.js';
@@ -60,62 +55,12 @@ const api_node = new Node();
 const api_deploy = new Deploy();
 const api_user = new User();
 
-router.all("*splat", function (req, res, next) {
-  const method = req.method;
-  const path = req.path;
-  const host = req.ip;
-
-  logging.info(`${method.toUpperCase()} - ${path} ${host}`);
-
-  logging.debug(path.split('/'));
-
-  const authHeader = req.header('Authorization');
-  const token = authHeader && authHeader.split(' ')[1];
-  const _apiKey = req.header('Api-Key');
-
-  if (unauthAllowedUrl.includes(path)) {
+app.use((req, res, next) => {
+    logging.info(`${req.method.toUpperCase()} - ${req.path} ${req.ip}`);
     next();
-    return;
-  }
-  if (!_apiKey) {
-    res.status(401).json(unauthorizedResponse);
-    return;
-  } else {
-    const apiKey = util.getConfig('api_key');
+});
 
-    if (_apiKey !== apiKey) {
-      res.status(401).json(unauthorizedResponse);
-      return;
-    }
-    if (unloginAllowedUrl.includes(path)) {
-      next();
-      return;
-    }
-    if (token) {
-      try {
-        const decoded = jwt.verify(token, apiKey);
-
-        if (decoded.exp < Date.now() / 1000) {
-          return res.status(401).json(unauthorizedResponse);
-        }
-
-        req.user = {
-          userId: decoded.userId,
-          username: decoded.username,
-          role: decoded.role
-        }
-      } catch (err) {
-        logging.warning('Failed to verify the token! (' + err + ')');
-        return res.status(401).json(unauthorizedResponse);
-      }
-    } else {
-      res.status(401).json(unauthorizedResponse)
-      return;
-    }
-  }
-
-  next();
-})
+app.use(authMiddleware(util, logging));
 
 app.use((req, res, next) => routeManager.permissionCheck(req, res, next));
 
@@ -136,6 +81,7 @@ routeManager.registerRoute('/user/enable-user', 'POST', api_user.enableUser.bind
 routeManager.registerRoute('/user/validate-user', 'POST', api_user.validateUser.bind(api_user), PermissionLevel.NORMAL, false);
 routeManager.registerRoute('/user/check-password', 'POST', api_user.checkPassword.bind(api_user), PermissionLevel.NORMAL, false);
 routeManager.registerRoute('/user/get-user-stats', 'GET', api_user.getUserStats.bind(api_user), PermissionLevel.OPERATOR, true);
+routeManager.registerRoute('/user/get-current-user-info', 'GET', api_user.getCurrentUserInfo.bind(api_user), PermissionLevel.GUEST, true);
 routeManager.registerRoute('/user/update-user-password', 'POST', api_user.updateUserPassword.bind(api_user), PermissionLevel.NORMAL, true);
 routeManager.registerRoute('/user/update-user-email', 'POST', api_user.updateUserEmail.bind(api_user), PermissionLevel.NORMAL, true);
 routeManager.registerRoute('/user/update-user-priority', 'POST', api_user.updateUserPriority.bind(api_user), PermissionLevel.ADMINISTRATOR, true);

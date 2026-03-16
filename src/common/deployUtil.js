@@ -13,7 +13,7 @@ const util = new Util();
 const PYTHON_BASE_URL = "https://www.python.org/ftp/python/%s/python-%s-amd64.exe";
 const JAVA_BASE_URL = "https://builds.openlogic.com/downloadJDK/openlogic-openjdk-jre/%s/openlogic-openjdk-jre-%s-windows-x64.msi";
 const NODEJS_BASE_URL = "https://npmmirror.com/mirrors/node/%s/node-%s-x64.msi";
-const GIT_BASE_URL = "https://github.com/git-for-windows/git/releases/download/v%s.windows.1/Git-%s-64-bit.exe";
+const GIT_BASE_URL = "https://registry.npmmirror.com/-/binary/git-for-windows/v%s.windows.1/Git-%s-64-bit.exe";
 
 export default class DeployUtil {
 

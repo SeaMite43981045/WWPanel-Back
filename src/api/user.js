@@ -1,7 +1,13 @@
 import DBUser from "../database/dbUser.js";
 import { Routes } from "../services/routeManager.js";
+import Logging from "../logging.js";
+import { apiKeyInvalidResponse } from '../services/routeManager.js'
+import Util from "../common/util.js";
+import jwt from 'jsonwebtoken';
 
 const dbUser = new DBUser()
+const logging = new Logging();
+const util = new Util()
 
 export class User {    
     async getUserByUuid(req, res, next) {
@@ -715,6 +721,53 @@ export class User {
                 data: null
             });
         }
+    }
+
+    getCurrentUserInfo(req, res, next) {
+        const apiKey = util.getConfig('api_key');
+        const authHeader = req.header('Authorization');
+        if (!authHeader || !authHeader.startsWith('Bearer ')) {
+            res.status(401).json(apiKeyInvalidResponse);
+            return;
+        }
+        
+        const token = authHeader.split(' ')[1];
+        if (!token) {
+            res.status(401).json(apiKeyInvalidResponse);
+            return;
+        }
+        
+        try {
+            const decoded = jwt.verify(token, apiKey);
+            
+            if (decoded.exp < Date.now() / 1000) {
+                res.status(401).json(apiKeyInvalidResponse);
+                return;
+            }
+            
+            req.user = {
+                userId: decoded.userId,
+                username: decoded.username,
+                role: decoded.role
+            };
+            
+            if (req.user) {
+                res.status(200).json({
+                    status: 200,
+                    message: "获取当前用户信息成功",
+                    data: {
+                        user: req.user
+                    }
+                });
+                return;
+            }
+        } catch (err) {
+            res.status(401).json(apiKeyInvalidResponse);
+            return;
+        }
+
+        
+        res.status(401).json(apiKeyInvalidResponse);
     }
 
     checkPermission(req, res, next) {

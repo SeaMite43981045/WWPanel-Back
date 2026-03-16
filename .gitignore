@@ -25,3 +25,5 @@ downloads
 *.sw?
 
 db.sqlite
+run.bat
+node

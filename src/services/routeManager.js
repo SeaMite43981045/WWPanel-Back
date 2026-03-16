@@ -2,9 +2,11 @@ import { router } from "../exts.js";
 import DBUser from "../database/dbUser.js";
 import Util from "../common/util.js";
 import jwt from 'jsonwebtoken';
+import Logging from "../logging.js";
 
 const dbUser = new DBUser();
 const util = new Util();
+const logging = new Logging();
 
 const PermissionLevel = {
     GUEST: 0,
@@ -13,10 +15,10 @@ const PermissionLevel = {
     ADMINISTRATOR: 3
 }
 
-const unauthAllowedUrl = ['/node/set-key', '/node/status', '/node/get-key'];
-const unloginAllowedUrl = ['/auth/login', '/auth/register'];
+const unauthAllowedUrl = ['/api/node/set-key', '/api/node/status', '/api/node/get-key'];
+const unloginAllowedUrl = ['/api/auth/login', '/api/auth/register', '/api/user/get-current-user-info'];
 
-const unauthorizedResponse = {
+const apiKeyInvalidResponse = {
     status: 401,
     message: 'Unauthorized',
     data: {}
@@ -79,7 +81,7 @@ class RouteManager {
     }
 
     permissionCheck(req, res, next) {
-        const path = req.path.replace('/api', '');
+        const path = req.path;
         const route = Routes[path];
         
         if (unauthAllowedUrl.includes(path)) {
@@ -89,30 +91,29 @@ class RouteManager {
         
         const _apiKey = req.header('Api-Key');
         if (!_apiKey) {
-            res.status(401).json(unauthorizedResponse);
+            res.status(401).json(apiKeyInvalidResponse);
             return;
         }
         
         const apiKey = util.getConfig('api_key');
         if (_apiKey !== apiKey) {
-            res.status(401).json(unauthorizedResponse);
+            res.status(401).json(apiKeyInvalidResponse);
             return;
         }
         
         if (unloginAllowedUrl.includes(path)) {
-            next();
-            return;
+            return next();
         }
         
         const authHeader = req.header('Authorization');
         if (!authHeader || !authHeader.startsWith('Bearer ')) {
-            res.status(401).json(unauthorizedResponse);
+            res.status(401).json(apiKeyInvalidResponse);
             return;
         }
         
         const token = authHeader.split(' ')[1];
         if (!token) {
-            res.status(401).json(unauthorizedResponse);
+            res.status(401).json(apiKeyInvalidResponse);
             return;
         }
         
@@ -120,7 +121,7 @@ class RouteManager {
             const decoded = jwt.verify(token, apiKey);
             
             if (decoded.exp < Date.now() / 1000) {
-                res.status(401).json(unauthorizedResponse);
+                res.status(401).json(apiKeyInvalidResponse);
                 return;
             }
             
@@ -150,8 +151,8 @@ class RouteManager {
             }
             
         } catch (err) {
-            console.error('JWT验证失败:', err.message);
-            res.status(401).json(unauthorizedResponse);
+            logging.error('JWT验证失败:', err.message);
+            res.status(401).json(apiKeyInvalidResponse);
             return;
         }
     }
@@ -165,5 +166,5 @@ class RouteManager {
     }
 }
 
-export { PermissionLevel, Routes, unauthAllowedUrl, unauthorizedResponse, unloginAllowedUrl }
+export { PermissionLevel, Routes, unauthAllowedUrl, apiKeyInvalidResponse, unloginAllowedUrl }
 export default RouteManager;

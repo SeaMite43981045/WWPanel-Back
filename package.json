@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "nodemon ./src/app.js",
-    "dev_2": "node ./src/app.js"
+    "service": "node ./src/app.js"
   },
   "author": "SeaMite43981045",
   "license": "ISC",

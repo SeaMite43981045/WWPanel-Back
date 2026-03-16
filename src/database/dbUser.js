@@ -106,7 +106,7 @@ export default class DBUser {
             
             if (priority === null) {
                 const userCount = db.prepare(`SELECT COUNT(*) as count FROM users`).get().count;
-                priority = (userCount === 0) ? 3 : 1;
+                priority = (userCount === 0) ? 3 : util.getConfig("settings").auth.register.default_priority || 0;
             }
             
             db.prepare(`INSERT INTO users (username, password, uuid, priority, email, enable) 

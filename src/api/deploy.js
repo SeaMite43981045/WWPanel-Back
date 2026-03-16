@@ -72,7 +72,7 @@ export class Deploy {
             case "git":
                 response.message = "Get Git Version Successfully";
                 exec("git --version", (error, stdout, _stderr) => {
-                    if (error) {
+                    if (!error) {
                         response.data.installed = false;
                         res.status(200).json(response);
                     } else {

@@ -21,11 +21,12 @@ export class Auth {
         };
         let hasError = false;
         
-        if (dbUser.getUserById(1)) {
-            response.status = 400;
+        if (!util.getConfig("settings").auth.register.enable) {
+            response.status = 403;
             response.message = "Register Failed";
-            response.data.errors.general = "已有用户注册，请联系管理员添加账户!";
-            hasError = true;
+            response.data.errors.general = "注册功能已被禁用!";
+            res.status(403).json(response);
+            return;
         }
 
         if (!/^.{5,20}$/.test(username) || !username) {
@@ -70,7 +71,6 @@ export class Auth {
     }
 
     async login(req, res, _next) {
-        logging.debug(req.body);
         const { username , password } = req.body;
         let response = {
             status: 200,

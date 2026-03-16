@@ -1,7 +1,6 @@
 import Logging from '../logging.js';
 import si from 'systeminformation';
 import os from 'os';
-import { stat } from 'fs';
 import Util from '../common/util.js';
 
 const logging = new Logging();

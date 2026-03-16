@@ -1,12 +1,20 @@
 {
   "server": {
     "front": [
-      "http://192.168.124.8:23793"
+      "http://localhost:23793"
     ],
     "back": {
       "port": 23794,
-      "host": "192.168.124.8"
+      "host": "localhost"
     }
   },
-  "api_key": "c4c8a1735f1f560bc7da419456b11ab722d6b222aede8cd5"
+  "api_key": "",
+  "settings": {
+    "auth": {
+      "register": {
+        "enable": true,
+        "default_priority": 0
+      }
+    }
+  }
 }
